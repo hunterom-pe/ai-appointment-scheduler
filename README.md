@@ -198,6 +198,11 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Screenshots
+
+1. Screenshot of appointment added.
+2. Screenshot of deleting appointment confirtmation.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
@@ -208,7 +213,7 @@ This project is open source and available under the MIT License.
 
 ## Author
 
-Your Name - [Your GitHub](https://github.com/yourusername)
+Hunter Ortega-Mathews - [Your GitHub](https://github.com/hunterom-pe)
 
 ## Acknowledgments
 
