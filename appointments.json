@@ -1,0 +1,44 @@
+{
+  "appointments": [
+    {
+      "id": 1,
+      "customer_name": "John Smith",
+      "date": "2026-01-14",
+      "time": "14:00",
+      "service": "haircut",
+      "notes": null,
+      "booked_at": "2026-01-13 15:55:19"
+    }
+  ],
+  "business_hours": {
+    "monday": {
+      "start": "09:00",
+      "end": "17:00"
+    },
+    "tuesday": {
+      "start": "09:00",
+      "end": "17:00"
+    },
+    "wednesday": {
+      "start": "09:00",
+      "end": "17:00"
+    },
+    "thursday": {
+      "start": "09:00",
+      "end": "17:00"
+    },
+    "friday": {
+      "start": "09:00",
+      "end": "17:00"
+    },
+    "saturday": {
+      "start": "10:00",
+      "end": "14:00"
+    },
+    "sunday": {
+      "start": null,
+      "end": null
+    }
+  },
+  "appointment_duration": 60
+}

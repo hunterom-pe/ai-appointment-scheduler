@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Appointment Scheduler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .example-text {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .response-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .response-area.success {
+            background: #d4edda;
+            border: 2px solid #c3e6cb;
+            color: #155724;
+            display: block;
+        }
+        
+        .response-area.error {
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+            display: block;
+        }
+        
+        .suggestions {
+            margin-top: 15px;
+        }
+        
+        .suggestions h4 {
+            margin-bottom: 10px;
+            color: #721c24;
+        }
+        
+        .suggestion-item {
+            padding: 10px;
+            background: white;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .suggestion-item:hover {
+            background: #fff5f5;
+        }
+        
+        .appointments-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .appointment-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .appointment-item h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .appointment-detail {
+            color: #666;
+            font-size: 0.95em;
+            margin: 5px 0;
+        }
+        
+        .appointment-actions {
+            margin-top: 10px;
+        }
+        
+        .btn-cancel {
+            padding: 8px 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            width: auto;
+        }
+        
+        .btn-cancel:hover {
+            background: #c82333;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗓️ AI Appointment Scheduler</h1>
+            <p>Book appointments using natural language</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Booking Section -->
+            <div class="card">
+                <h2>Book an Appointment</h2>
+                <div class="input-group">
+                    <label for="appointmentMessage">Tell us what you need:</label>
+                    <textarea 
+                        id="appointmentMessage" 
+                        placeholder="I need a haircut next Tuesday at 2pm for John Smith"
+                    ></textarea>
+                    <div class="example-text">
+                        Examples: "Book me for tomorrow at 10am" or "I need an appointment on Friday afternoon"
+                    </div>
+                </div>
+                
+                <button id="bookBtn" onclick="bookAppointment()">
+                    Book Appointment
+                </button>
+                
+                <div id="responseArea" class="response-area"></div>
+            </div>
+            
+            <!-- Appointments List Section -->
+            <div class="card">
+                <h2>Scheduled Appointments</h2>
+                <div id="appointmentsList" class="appointments-list">
+                    <div class="empty-state">Loading appointments...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load appointments when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAppointments();
+        });
+
+        async function bookAppointment() {
+            const messageInput = document.getElementById('appointmentMessage');
+            const message = messageInput.value.trim();
+            const responseArea = document.getElementById('responseArea');
+            const bookBtn = document.getElementById('bookBtn');
+            
+            if (!message) {
+                showResponse('Please enter your appointment request', 'error');
+                return;
+            }
+            
+            // Disable button and show loading
+            bookBtn.disabled = true;
+            bookBtn.innerHTML = '<span class="loading"></span> Booking...';
+            responseArea.style.display = 'none';
+            
+            try {
+                const response = await fetch('/book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResponse(data.confirmation || data.message, 'success');
+                    messageInput.value = '';
+                    loadAppointments(); // Refresh the list
+                } else {
+                    let errorMessage = data.message;
+                    
+                    // If there are suggestions, display them
+                    if (data.suggestions && data.suggestions.length > 0) {
+                        errorMessage += '<div class="suggestions"><h4>Available times:</h4>';
+                        data.suggestions.forEach(suggestion => {
+                            errorMessage += `<div class="suggestion-item" onclick="fillSuggestion('${suggestion.date}', '${suggestion.time}')">
+                                ${suggestion.date} at ${suggestion.display}
+                            </div>`;
+                        });
+                        errorMessage += '</div>';
+                    }
+                    
+                    showResponse(errorMessage, 'error');
+                }
+            } catch (error) {
+                showResponse('Error booking appointment: ' + error.message, 'error');
+            } finally {
+                bookBtn.disabled = false;
+                bookBtn.innerHTML = 'Book Appointment';
+            }
+        }
+        
+        function showResponse(message, type) {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.innerHTML = message;
+            responseArea.className = 'response-area ' + type;
+        }
+        
+        function fillSuggestion(date, time) {
+            const messageInput = document.getElementById('appointmentMessage');
+            const currentMessage = messageInput.value;
+            
+            // Extract customer name if present
+            const nameMatch = currentMessage.match(/for ([\w\s]+)/i);
+            const name = nameMatch ? nameMatch[1] : '';
+            
+            messageInput.value = `Book an appointment for ${name} on ${date} at ${time}`.trim();
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        async function loadAppointments() {
+            const listContainer = document.getElementById('appointmentsList');
+            
+            try {
+                const response = await fetch('/appointments');
+                const data = await response.json();
+                
+                if (data.success && data.appointments.length > 0) {
+                    listContainer.innerHTML = data.appointments
+                        .sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time))
+                        .map(apt => `
+                            <div class="appointment-item">
+                                <h3>${apt.customer_name}</h3>
+                                <div class="appointment-detail">📅 ${formatDate(apt.date)}</div>
+                                <div class="appointment-detail">🕐 ${formatTime(apt.time)}</div>
+                                <div class="appointment-detail">💼 ${apt.service}</div>
+                                ${apt.notes ? `<div class="appointment-detail">📝 ${apt.notes}</div>` : ''}
+                                <div class="appointment-actions">
+                                    <button class="btn-cancel" onclick="cancelAppointment(${apt.id})">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                } else {
+                    listContainer.innerHTML = '<div class="empty-state">No appointments scheduled</div>';
+                }
+            } catch (error) {
+                listContainer.innerHTML = '<div class="empty-state">Error loading appointments</div>';
+            }
+        }
+        
+        async function cancelAppointment(id) {
+            if (!confirm('Are you sure you want to cancel this appointment?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/cancel/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    loadAppointments();
+                    showResponse('Appointment cancelled successfully', 'success');
+                } else {
+                    showResponse('Error cancelling appointment: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showResponse('Error cancelling appointment: ' + error.message, 'error');
+            }
+        }
+        
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        function formatTime(timeStr) {
+            const [hours, minutes] = timeStr.split(':');
+            const date = new Date();
+            date.setHours(parseInt(hours), parseInt(minutes));
+            return date.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+        
+        // Allow Enter key to submit (Shift+Enter for new line)
+        document.getElementById('appointmentMessage').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                bookAppointment();
+            }
+        });
+    </script>
+</body>
+</html>
